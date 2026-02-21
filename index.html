@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MODIO — Diagnosi Operativa</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap');
+
+  :root {
+    --navy: #0B1B3A;
+    --gold: #C9A227;
+    --gold-light: #E8C050;
+    --gold-dim: rgba(201,162,39,0.15);
+    --white: #FFFFFF;
+    --off-white: #F8F6F0;
+    --green: #2ECC71;
+    --yellow: #F39C12;
+    --red: #E74C3C;
+    --text: #0B1B3A;
+    --border: rgba(201,162,39,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--off-white);
+    color: var(--text);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--navy);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--gold);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .logo span { color: var(--gold); }
+
+  .header-tag {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+  }
+
+  /* PROGRESS BAR */
+  .progress-container {
+    background: var(--navy);
+    padding: 0 40px 20px;
+  }
+
+  .progress-steps {
+    display: flex;
+    gap: 4px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .progress-step {
+    flex: 1;
+    height: 3px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 2px;
+    transition: background 0.4s ease;
+  }
+
+  .progress-step.active { background: var(--gold); }
+  .progress-step.done { background: rgba(201,162,39,0.5); }
+
+  .progress-labels {
+    display: flex;
+    max-width: 800px;
+    margin: 8px auto 0;
+  }
+
+  .progress-label {
+    flex: 1;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    text-align: center;
+    transition: color 0.3s;
+  }
+
+  .progress-label.active { color: var(--gold); }
+
+  /* MAIN CONTAINER */
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* STEP PANELS */
+  .step-panel {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .step-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* STEP HEADER */
+  .step-header {
+    margin-bottom: 32px;
+  }
+
+  .step-number {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .step-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+
+  .step-subtitle {
+    margin-top: 8px;
+    font-size: 14px;
+    color: rgba(11,27,58,0.55);
+    letter-spacing: 0.5px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  /* FORM ELEMENTS */
+  .field-group {
+    margin-bottom: 20px;
+  }
+
+  .field-group:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(11,27,58,0.6);
+    margin-bottom: 8px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid rgba(11,27,58,0.15);
+    border-radius: 2px;
+    font-family: 'Jost', sans-serif;
+    font-size: 14px;
+    color: var(--navy);
+    background: var(--white);
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-dim);
+  }
+
+  .select-wrapper {
+    position: relative;
+  }
+
+  .select-wrapper::after {
+    content: '▾';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    pointer-events: none;
+    font-size: 16px;
+  }
+
+  /* CHECKBOX GRID */
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border: 1px solid rgba(11,27,58,0.1);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .check-item:hover {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .check-item.selected {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .check-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--gold);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .check-item span {
+    font-size: 13px;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+
+  /* REPARTO CARD */
+  .reparto-card {
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .reparto-header {
+    background: var(--navy);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .reparto-name {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  .reparto-people {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .reparto-people label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .reparto-people input {
+    width: 70px;
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(201,162,39,0.4);
+    color: var(--white);
+    font-size: 14px;
+    border-radius: 2px;
+    text-align: center;
+  }
+
+  .reparto-body {
+    padding: 20px;
+    background: var(--white);
+  }
+
+  .process-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+
+  /* RADIO GROUP */
+  .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border: 1px solid rgba(11,27,58,0.1);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .radio-item:hover {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .radio-item.selected {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .radio-item input[type="radio"] {
+    accent-color: var(--gold);
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .radio-item span {
+    font-size: 14px;
+    color: var(--navy);
+  }
+
+  /* SLIDER */
+  .slider-container {
+    padding: 10px 0;
+  }
+
+  .slider-track {
+    position: relative;
+    height: 6px;
+    background: rgba(11,27,58,0.1);
+    border-radius: 3px;
+    margin: 20px 0 10px;
+  }
+
+  .slider-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--gold);
+    transition: width 0.1s;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+    margin: -11px 0 0;
+    display: block;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    background: var(--gold);
+    border-radius: 50%;
+    border: 3px solid var(--white);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    background: var(--gold);
+    border-radius: 50%;
+    border: 3px solid var(--white);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: rgba(11,27,58,0.4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 12px;
+  }
+
+  .slider-value {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 24px;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .slider-label-text {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(11,27,58,0.5);
+    margin-top: 4px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 2px;
+    font-family: 'Jost', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy);
+  }
+
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(201,162,39,0.3);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--navy);
+    border: 1px solid rgba(11,27,58,0.2);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .btn-navy {
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  .btn-navy:hover {
+    background: #162d5a;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(11,27,58,0.3);
+  }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    gap: 12px;
+  }
+
+  /* RESULT PAGE */
+  .result-header {
+    background: var(--navy);
+    border-radius: 2px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+
+  .result-header::after {
+    content: 'MODIO';
+    position: absolute;
+    right: -10px;
+    bottom: -30px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 120px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.03);
+    letter-spacing: 10px;
+    pointer-events: none;
+  }
+
+  .result-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-company {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.1;
+  }
+
+  .result-meta {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .result-meta-item {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+  }
+
+  .result-meta-item strong {
+    color: rgba(255,255,255,0.85);
+    font-weight: 400;
+  }
+
+  /* STAT GRID */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 20px 24px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 48px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(11,27,58,0.45);
+    margin-top: 6px;
+  }
+
+  /* METER BAR */
+  .meter-container {
+    margin-bottom: 16px;
+  }
+
+  .meter-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .meter-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(11,27,58,0.55);
+  }
+
+  .meter-badge {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .badge-low { background: rgba(46,204,113,0.15); color: #27ae60; }
+  .badge-medium { background: rgba(243,156,18,0.15); color: #d68910; }
+  .badge-high { background: rgba(231,76,60,0.15); color: #c0392b; }
+
+  .meter-bar {
+    height: 8px;
+    background: rgba(11,27,58,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  .fill-low { background: var(--green); width: 33%; }
+  .fill-medium { background: var(--yellow); width: 66%; }
+  .fill-high { background: var(--red); width: 100%; }
+
+  /* PACKAGE BOX */
+  .package-box {
+    background: var(--navy);
+    border-radius: 2px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    position: relative;
+    border-left: 4px solid var(--gold);
+  }
+
+  .package-tag {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .package-name {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .package-price {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 52px;
+    font-weight: 600;
+    color: var(--gold);
+    line-height: 1;
+    margin: 12px 0;
+  }
+
+  .package-price span {
+    font-size: 18px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.4);
+    vertical-align: super;
+    margin-right: 4px;
+  }
+
+  .package-duration {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+  }
+
+  /* URGENT NOTE */
+  .urgent-note {
+    background: rgba(231,76,60,0.08);
+    border: 1px solid rgba(231,76,60,0.25);
+    border-left: 3px solid var(--red);
+    border-radius: 2px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+  }
+
+  .urgent-note-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+
+  .urgent-note p {
+    font-size: 14px;
+    color: var(--navy);
+    line-height: 1.6;
+  }
+
+  /* ROI BOX */
+  .roi-box {
+    background: var(--gold-dim);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+
+  .roi-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .roi-text {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 20px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--navy);
+    line-height: 1.6;
+  }
+
+  /* CTA */
+  .cta-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 32px 36px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .cta-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  .cta-sub {
+    font-size: 14px;
+    color: rgba(11,27,58,0.5);
+    margin-bottom: 24px;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* REPARTO LIST */
+  .reparto-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .reparto-tag {
+    background: var(--gold-dim);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    color: var(--navy);
+    letter-spacing: 0.5px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  /* SECTION ROW */
+  .section-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  /* ERROR */
+  .error-msg {
+    background: rgba(231,76,60,0.1);
+    border: 1px solid rgba(231,76,60,0.3);
+    border-radius: 2px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--red);
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .error-msg.show { display: block; }
+
+  /* PRINT */
+  @media print {
+    .site-header, .progress-container, .nav-buttons, .no-print { display: none !important; }
+    body { background: white; }
+    .container { padding: 0; }
+    .step-panel { display: block !important; }
+    #step1, #step2, #step3, #step4 { display: none !important; }
+    #step5 { display: block !important; }
+    .package-box, .result-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  @media (max-width: 600px) {
+    .site-header { padding: 16px 20px; }
+    .progress-container { padding: 0 20px 16px; }
+    .container { padding: 24px 16px 60px; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .section-row { grid-template-columns: 1fr; }
+    .step-title { font-size: 28px; }
+    .logo { font-size: 22px; }
+    .checkbox-grid { grid-template-columns: 1fr; }
+    .process-list { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">MOD<span>IO</span></div>
+  <div class="header-tag">Diagnosi Operativa</div>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-container">
+  <div class="progress-steps">
+    <div class="progress-step active" id="ps1"></div>
+    <div class="progress-step" id="ps2"></div>
+    <div class="progress-step" id="ps3"></div>
+    <div class="progress-step" id="ps4"></div>
+    <div class="progress-step" id="ps5"></div>
+  </div>
+  <div class="progress-labels">
+    <div class="progress-label active" id="pl1">Azienda</div>
+    <div class="progress-label" id="pl2">Reparti</div>
+    <div class="progress-label" id="pl3">Processi</div>
+    <div class="progress-label" id="pl4">Priorità</div>
+    <div class="progress-label" id="pl5">Diagnosi</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- STEP 1 -->
+  <div class="step-panel active" id="step1">
+    <div class="step-header">
+      <div class="step-number">Step 01 / 05</div>
+      <h1 class="step-title">Dati Azienda</h1>
+      <p class="step-subtitle">Inserisci le informazioni di base per personalizzare la diagnosi.</p>
+    </div>
+
+    <div class="error-msg" id="err1">Compila tutti i campi per continuare.</div>
+
+    <div class="card">
+      <div class="card-title">Anagrafica</div>
+
+      <div class="field-group">
+        <label for="nome_azienda">Nome Azienda</label>
+        <input type="text" id="nome_azienda" placeholder="Es. Rossi & Figli Srl">
+      </div>
+
+      <div class="field-group">
+        <label for="nome_referente">Nome Referente</label>
+        <input type="text" id="nome_referente" placeholder="Es. Marco Rossi">
+      </div>
+
+      <div class="field-group">
+        <label for="fatturato">Fatturato Annuo</label>
+        <div class="select-wrapper">
+          <select id="fatturato">
+            <option value="">Seleziona fascia</option>
+            <option value="<500k">Meno di 500.000 €</option>
+            <option value="500k-1M">500.000 € – 1.000.000 €</option>
+            <option value="1M-3M">1.000.000 € – 3.000.000 €</option>
+            <option value="3M-10M">3.000.000 € – 10.000.000 €</option>
+            <option value=">10M">Oltre 10.000.000 €</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="dipendenti">Numero Dipendenti Totali</label>
+        <div class="select-wrapper">
+          <select id="dipendenti">
+            <option value="">Seleziona fascia</option>
+            <option value="1-5">1 – 5</option>
+            <option value="6-15">6 – 15</option>
+            <option value="16-30">16 – 30</option>
+            <option value="31-80">31 – 80</option>
+            <option value="80+">Oltre 80</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="settore">Settore</label>
+        <div class="select-wrapper">
+          <select id="settore">
+            <option value="">Seleziona settore</option>
+            <option value="Manifatturiero">Manifatturiero</option>
+            <option value="Servizi">Servizi</option>
+            <option value="Commercio">Commercio</option>
+            <option value="Professionale">Professionale</option>
+            <option value="Altro">Altro</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <div></div>
+      <button class="btn btn-primary" onclick="goStep(2)">Avanti →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-panel" id="step2">
+    <div class="step-header">
+      <div class="step-number">Step 02 / 05</div>
+      <h1 class="step-title">Reparti Attivi</h1>
+      <p class="step-subtitle">Seleziona i reparti presenti in azienda e indica il numero di persone.</p>
+    </div>
+
+    <div class="error-msg" id="err2">Seleziona almeno un reparto per continuare.</div>
+
+    <div class="card">
+      <div class="card-title">Seleziona reparti</div>
+      <div class="checkbox-grid" id="reparti-grid"></div>
+    </div>
+
+    <div id="reparti-people-container"></div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Indietro</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Avanti →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-panel" id="step3">
+    <div class="step-header">
+      <div class="step-number">Step 03 / 05</div>
+      <h1 class="step-title">Processi Critici</h1>
+      <p class="step-subtitle">Seleziona i processi <strong>non ancora procedurizzati</strong> per ogni reparto.</p>
+    </div>
+
+    <div class="error-msg" id="err3">Seleziona almeno un processo per continuare.</div>
+
+    <div id="processi-container"></div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Indietro</button>
+      <button class="btn btn-primary" onclick="goStep(4)">Avanti →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-panel" id="step4">
+    <div class="step-header">
+      <div class="step-number">Step 04 / 05</div>
+      <h1 class="step-title">Dolori e Priorità</h1>
+      <p class="step-subtitle">Aiutaci a capire il contesto e l'urgenza della situazione.</p>
+    </div>
+
+    <div class="error-msg" id="err4">Rispondi a tutte le domande per continuare.</div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">D1 — Problema Principale</div>
+      <div class="radio-group" id="d1-group">
+        <label class="radio-item" onclick="selectRadio(this,'d1')">
+          <input type="radio" name="d1" value="errori"> <span>Errori ricorrenti del personale</span>
+        </label>
+        <label class="radio-item" onclick="selectRadio(this,'d1')">
+          <input type="radio" name="d1" value="formazione"> <span>Difficoltà a formare nuove risorse</span>
+        </label>
+        <label class="radio-item" onclick="selectRadio(this,'d1')">
+          <input type="radio" name="d1" value="dipendenza"> <span>Dipendenza dal titolare o da persone chiave</span>
+        </label>
+        <label class="radio-item" onclick="selectRadio(this,'d1')">
+          <input type="radio" name="d1" value="crescita"> <span>Crescita bloccata dal caos operativo</span>
+        </label>
+        <label class="radio-item" onclick="selectRadio(this,'d1')">
+          <input type="radio" name="d1" value="cessione"> <span>Preparazione a una cessione / ingresso soci</span>
+        </label>
+        <label class="radio-item" onclick="selectRadio(this,'d1')">
+          <input type="radio" name="d1" value="passaggio"> <span>Passaggio generazionale in corso</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">D2 — Urgenza</div>
+      <div class="slider-container">
+        <div class="slider-value" id="slider-val">50</div>
+        <div class="slider-label-text" id="slider-text">Priorità nei prossimi 6 mesi</div>
+        <div class="slider-track">
+          <div class="slider-fill" id="slider-fill" style="width:50%"></div>
+        </div>
+        <input type="range" id="urgenza-slider" min="0" max="100" value="50" oninput="updateSlider(this.value)">
+        <div class="slider-labels">
+          <span>Non urgente</span>
+          <span>Nei prossimi 6 mesi</span>
+          <span>Emergenza</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">D3 — Documentazione Esistente</div>
+      <div class="radio-group" id="d3-group">
+        <label class="radio-item" onclick="selectRadio(this,'d3')">
+          <input type="radio" name="d3" value="nulla"> <span>No, nulla di scritto</span>
+        </label>
+        <label class="radio-item" onclick="selectRadio(this,'d3')">
+          <input type="radio" name="d3" value="qualcosa"> <span>Qualcosa, ma non aggiornato</span>
+        </label>
+        <label class="radio-item" onclick="selectRadio(this,'d3')">
+          <input type="radio" name="d3" value="nonusato"> <span>Sì, ma non usato dal team</span>
+        </label>
+        <label class="radio-item" onclick="selectRadio(this,'d3')">
+          <input type="radio" name="d3" value="parziale"> <span>Sì, parzialmente strutturato</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">D4 — Referente Interno</div>
+      <div class="radio-group" id="d4-group">
+        <label class="radio-item" onclick="selectRadio(this,'d4')">
+          <input type="radio" name="d4" value="titolare"> <span>Il titolare direttamente</span>
+        </label>
+        <label class="radio-item" onclick="selectRadio(this,'d4')">
+          <input type="radio" name="d4" value="responsabile"> <span>Un responsabile operativo dedicato</span>
+        </label>
+        <label class="radio-item" onclick="selectRadio(this,'d4')">
+          <input type="radio" name="d4" value="nessuno"> <span>Non c'è una figura interna disponibile</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goStep(3)">← Indietro</button>
+      <button class="btn btn-primary" onclick="generateResult()">Genera Diagnosi ⟶</button>
+    </div>
+  </div>
+
+  <!-- STEP 5 — RISULTATO -->
+  <div class="step-panel" id="step5">
+    <div id="result-content"></div>
+
+    <div class="nav-buttons no-print">
+      <button class="btn btn-secondary" onclick="resetAll()">↺ Ricomincia</button>
+      <button class="btn btn-navy" onclick="window.print()">⎙ Stampa / Salva PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =====================
+// DATA
+// =====================
+const REPARTI = [
+  'Commerciale / Vendite',
+  'Amministrazione / Contabilità',
+  'Operations / Produzione',
+  'Logistica / Magazzino',
+  'Customer Care / Assistenza',
+  'Marketing / Comunicazione',
+  'HR / Risorse Umane',
+  'Qualità / Sicurezza',
+  'Supporto Tecnico / IT',
+  'Direzione / Management'
+];
+
+const PROCESSI = {
+  'Commerciale / Vendite': ['Gestione lead','Offerta commerciale','Follow-up clienti','Contrattualistica','Gestione rinnovi'],
+  'Amministrazione / Contabilità': ['Ciclo attivo fatturazione','Ciclo passivo fornitori','Gestione scadenze fiscali','Riconciliazione bancaria','Reportistica periodica'],
+  'Operations / Produzione': ['Pianificazione produzione','Gestione commesse','Controllo qualità','Gestione non conformità','Manutenzione impianti'],
+  'Logistica / Magazzino': ['Ricezione merci','Spedizione ordini','Gestione inventario','Reso fornitori','Picking e packing'],
+  'Customer Care / Assistenza': ['Gestione reclami','Assistenza post-vendita','Escalation problemi','Reportistica soddisfazione','Gestione garanzie'],
+  'Marketing / Comunicazione': ['Pianificazione campagne','Gestione contenuti','Analisi performance','Gestione eventi','Coordinamento agenzie'],
+  'HR / Risorse Umane': ['Onboarding nuovi dipendenti','Offboarding','Valutazione performance','Gestione ferie/permessi','Formazione interna'],
+  'Qualità / Sicurezza': ['Audit interni','Gestione documentazione ISO','Gestione DPI','Incident reporting','Aggiornamento procedure'],
+  'Supporto Tecnico / IT': ['Gestione ticket','Onboarding strumenti digitali','Backup e sicurezza dati','Gestione accessi','Aggiornamenti sistemi'],
+  'Direzione / Management': ['Riunioni operative settimanali','Reportistica KPI','Pianificazione strategica','Gestione budget','Comunicazione interna']
+};
+
+let state = {
+  step: 1,
+  nomeAzienda: '',
+  nomeReferente: '',
+  fatturato: '',
+  dipendenti: '',
+  settore: '',
+  repartiSelezionati: [],
+  repartiPersone: {},
+  processiSelezionati: {},
+  d1: '',
+  d2: 50,
+  d3: '',
+  d4: ''
+};
+
+// =====================
+// INIT
+// =====================
+function init() {
+  buildRepartiGrid();
+  updateSlider(50);
+}
+
+// =====================
+// PROGRESS
+// =====================
+function updateProgress(step) {
+  for (let i = 1; i <= 5; i++) {
+    const ps = document.getElementById('ps'+i);
+    const pl = document.getElementById('pl'+i);
+    ps.className = 'progress-step' + (i < step ? ' done' : i === step ? ' active' : '');
+    pl.className = 'progress-label' + (i === step ? ' active' : '');
+  }
+}
+
+// =====================
+// NAVIGATION
+// =====================
+function goStep(n) {
+  if (n > state.step) {
+    if (!validateStep(state.step)) return;
+  }
+  document.getElementById('step'+state.step).classList.remove('active');
+  state.step = n;
+  document.getElementById('step'+n).classList.add('active');
+  updateProgress(n);
+  if (n === 3) buildProcessiForm();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// =====================
+// VALIDATION
+// =====================
+function validateStep(n) {
+  const showErr = (id) => {
+    const el = document.getElementById(id);
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3000);
+  };
+
+  if (n === 1) {
+    const fields = ['nome_azienda','nome_referente','fatturato','dipendenti','settore'];
+    for (const f of fields) {
+      if (!document.getElementById(f).value.trim()) {
+        showErr('err1'); return false;
+      }
+    }
+    state.nomeAzienda = document.getElementById('nome_azienda').value.trim();
+    state.nomeReferente = document.getElementById('nome_referente').value.trim();
+    state.fatturato = document.getElementById('fatturato').value;
+    state.dipendenti = document.getElementById('dipendenti').value;
+    state.settore = document.getElementById('settore').value;
+    return true;
+  }
+
+  if (n === 2) {
+    collectReparti();
+    if (state.repartiSelezionati.length === 0) { showErr('err2'); return false; }
+    return true;
+  }
+
+  if (n === 3) {
+    collectProcessi();
+    const total = Object.values(state.processiSelezionati).flat().length;
+    if (total === 0) { showErr('err3'); return false; }
+    return true;
+  }
+
+  if (n === 4) {
+    state.d2 = parseInt(document.getElementById('urgenza-slider').value);
+    if (!state.d1 || !state.d3 || !state.d4) { showErr('err4'); return false; }
+    return true;
+  }
+
+  return true;
+}
+
+// =====================
+// REPARTI GRID
+// =====================
+function buildRepartiGrid() {
+  const grid = document.getElementById('reparti-grid');
+  grid.innerHTML = '';
+  REPARTI.forEach(r => {
+    const item = document.createElement('label');
+    item.className = 'check-item';
+    item.innerHTML = `<input type="checkbox" value="${r}" onchange="toggleReparto(this)"> <span>${r}</span>`;
+    item.addEventListener('click', function(e) {
+      if (e.target.tagName !== 'INPUT') {
+        const cb = this.querySelector('input');
+        cb.checked = !cb.checked;
+        toggleReparto(cb);
+        e.preventDefault();
+      }
+    });
+    grid.appendChild(item);
+  });
+}
+
+function toggleReparto(cb) {
+  const item = cb.closest('.check-item');
+  item.classList.toggle('selected', cb.checked);
+  updateRepartiPeople();
+}
+
+function updateRepartiPeople() {
+  const selected = [...document.querySelectorAll('#reparti-grid input:checked')].map(i => i.value);
+  const container = document.getElementById('reparti-people-container');
+  container.innerHTML = '';
+  if (selected.length === 0) return;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<div class="card-title">Persone per reparto</div>';
+
+  selected.forEach(r => {
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(11,27,58,0.06)';
+    div.innerHTML = `
+      <span style="font-size:13px;color:var(--navy)">${r}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <label style="font-size:11px;color:rgba(11,27,58,0.45);text-transform:none;letter-spacing:0;margin:0">persone:</label>
+        <input type="number" min="1" max="999" value="${state.repartiPersone[r]||1}" 
+          style="width:70px;padding:6px 10px;border:1px solid rgba(11,27,58,0.15);border-radius:2px;font-size:14px;text-align:center"
+          data-reparto="${r}" oninput="state.repartiPersone[this.dataset.reparto]=parseInt(this.value)||1">
+      </div>`;
+    card.appendChild(div);
+    if (!state.repartiPersone[r]) state.repartiPersone[r] = 1;
+  });
+
+  container.appendChild(card);
+}
+
+function collectReparti() {
+  state.repartiSelezionati = [...document.querySelectorAll('#reparti-grid input:checked')].map(i => i.value);
+  const inputs = document.querySelectorAll('[data-reparto]');
+  inputs.forEach(inp => {
+    state.repartiPersone[inp.dataset.reparto] = parseInt(inp.value) || 1;
+  });
+}
+
+// =====================
+// PROCESSI FORM
+// =====================
+function buildProcessiForm() {
+  const container = document.getElementById('processi-container');
+  container.innerHTML = '';
+  state.repartiSelezionati.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'reparto-card';
+    const processes = PROCESSI[r] || [];
+    const selected = state.processiSelezionati[r] || [];
+    const checkboxes = processes.map(p => {
+      const isChecked = selected.includes(p) ? 'checked' : '';
+      return `<label class="check-item ${isChecked?'selected':''}" onclick="toggleProcess(this,'${r}')">
+        <input type="checkbox" value="${p}" ${isChecked}> <span>${p}</span>
+      </label>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="reparto-header">
+        <div class="reparto-name">${r}</div>
+      </div>
+      <div class="reparto-body">
+        <div style="font-size:12px;color:rgba(11,27,58,0.45);letter-spacing:1px;margin-bottom:12px;text-transform:uppercase">Processi non procedurizzati</div>
+        <div class="process-list">${checkboxes}</div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+function toggleProcess(label, reparto) {
+  const cb = label.querySelector('input');
+  if (event && event.target.tagName !== 'INPUT') {
+    cb.checked = !cb.checked;
+    event.preventDefault();
+  }
+  label.classList.toggle('selected', cb.checked);
+}
+
+function collectProcessi() {
+  state.processiSelezionati = {};
+  state.repartiSelezionati.forEach(r => {
+    const container = document.getElementById('processi-container');
+    const checkboxes = container ? container.querySelectorAll(`input[type=checkbox]`) : [];
+    state.processiSelezionati[r] = [];
+  });
+  const allCards = document.querySelectorAll('.reparto-card');
+  allCards.forEach((card, i) => {
+    const reparto = state.repartiSelezionati[i];
+    if (!reparto) return;
+    const checked = card.querySelectorAll('input:checked');
+    state.processiSelezionati[reparto] = [...checked].map(c => c.value);
+  });
+}
+
+// =====================
+// RADIO / SLIDER
+// =====================
+function selectRadio(label, group) {
+  document.querySelectorAll(`#${group}-group .radio-item`).forEach(el => el.classList.remove('selected'));
+  label.classList.add('selected');
+  label.querySelector('input').checked = true;
+  state[group] = label.querySelector('input').value;
+}
+
+function updateSlider(val) {
+  val = parseInt(val);
+  const fill = document.getElementById('slider-fill');
+  const valEl = document.getElementById('slider-val');
+  const textEl = document.getElementById('slider-text');
+  fill.style.width = val + '%';
+  valEl.textContent = val;
+  if (val <= 30) {
+    fill.style.background = '#2ECC71';
+    textEl.textContent = 'Non urgente';
+  } else if (val <= 70) {
+    fill.style.background = '#F39C12';
+    textEl.textContent = 'Priorità nei prossimi 6 mesi';
+  } else {
+    fill.style.background = '#E74C3C';
+    textEl.textContent = 'Emergenza, serve subito';
+  }
+  state.d2 = val;
+}
+
+// =====================
+// GENERATE RESULT
+// =====================
+function generateResult() {
+  if (!validateStep(4)) return;
+  collectProcessi();
+
+  // Calcoli
+  const allSOP = Object.values(state.processiSelezionati).flat();
+  const numSOP = allSOP.length;
+  const numReparti = state.repartiSelezionati.length;
+
+  const dipFascia = state.dipendenti;
+  let dipNum = 0;
+  if (dipFascia === '1-5') dipNum = 5;
+  else if (dipFascia === '6-15') dipNum = 15;
+  else if (dipFascia === '16-30') dipNum = 30;
+  else if (dipFascia === '31-80') dipNum = 80;
+  else dipNum = 81;
+
+  // Complessità
+  let complessita;
+  if (dipNum <= 15 && numReparti <= 3 && numSOP <= 10) complessita = 'Bassa';
+  else if (dipNum <= 30 && numReparti <= 6 && numSOP <= 25) complessita = 'Media';
+  else complessita = 'Alta';
+
+  // Urgenza
+  const urgVal = state.d2;
+  let urgenza = urgVal <= 30 ? 'Bassa' : urgVal <= 70 ? 'Media' : 'Alta';
+
+  // Pacchetto
+  let pacchetto, prezzo, durata;
+  if (numSOP <= 15) {
+    pacchetto = 'MODIO SPRINT'; prezzo = '12.000 €'; durata = '4 – 6 settimane';
+  } else if (numSOP <= 35) {
+    pacchetto = 'MODIO SCALE'; prezzo = '25.000 €'; durata = '8 – 12 settimane';
+  } else {
+    pacchetto = 'MODIO ENTERPRISE'; prezzo = '45.000 €+'; durata = '12 – 20 settimane';
+  }
+
+  const pacchettoLabel = pacchetto === 'MODIO SPRINT' ? 'Pacchetto Core' :
+                         pacchetto === 'MODIO SCALE' ? 'Pacchetto Intermedio' : 'Pacchetto Full';
+
+  // ROI
+  let roiText = '';
+  const fatAlto = ['3M-10M','>10M'].includes(state.fatturato);
+  if (fatAlto && state.d1 === 'cessione') {
+    roiText = 'Implementando il sistema operativo, il valore stimato dell\'azienda potrebbe aumentare del 20–40% in fase di valutazione M&A.';
+  } else if (state.d1 === 'formazione') {
+    roiText = 'Il costo medio di un onboarding non strutturato è 3–6 mesi di produttività persa. Il sistema MODIO riduce questo tempo del 60–70%.';
+  } else if (state.d1 === 'dipendenza') {
+    roiText = 'Il titolare recupera in media 8–12 ore settimanali entro 90 giorni dall\'implementazione.';
+  } else {
+    roiText = 'Un sistema operativo strutturato riduce gli errori operativi del 40–60% nel primo trimestre di utilizzo.';
+  }
+
+  // Totale persone
+  const totalPersone = Object.values(state.repartiPersone).reduce((a,b)=>a+b,0);
+
+  // Badge colori
+  const badgeC = complessita === 'Bassa' ? 'badge-low' : complessita === 'Media' ? 'badge-medium' : 'badge-high';
+  const badgeU = urgenza === 'Bassa' ? 'badge-low' : urgenza === 'Media' ? 'badge-medium' : 'badge-high';
+  const fillC = complessita === 'Bassa' ? 'fill-low' : complessita === 'Media' ? 'fill-medium' : 'fill-high';
+  const fillU = urgenza === 'Bassa' ? 'fill-low' : urgenza === 'Media' ? 'fill-medium' : 'fill-high';
+
+  const urgentNote = urgenza === 'Alta' ? `
+    <div class="urgent-note">
+      <div class="urgent-note-title">⚠ Nota Urgenza</div>
+      <p>Consigliamo di avviare con il <strong>Modulo Sprint (2.500 €)</strong> entro 2 settimane per bloccare le criticità immediate.</p>
+    </div>` : '';
+
+  // Reparti tags
+  const repartiTags = state.repartiSelezionati.map(r => `<span class="reparto-tag">${r}</span>`).join('');
+
+  // SOPs list per reparto
+  const sopDetail = state.repartiSelezionati.map(r => {
+    const ps = state.processiSelezionati[r];
+    if (!ps || ps.length === 0) return '';
+    return `<div style="margin-bottom:10px"><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px">${r}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${ps.map(p=>`<span style="background:rgba(11,27,58,0.05);border:1px solid rgba(11,27,58,0.1);border-radius:20px;padding:3px 12px;font-size:12px">${p}</span>`).join('')}</div></div>`;
+  }).join('');
+
+  // Data
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('it-IT', {day:'2-digit',month:'long',year:'numeric'});
+
+  const html = `
+    <div class="result-header">
+      <div class="result-label">Diagnosi Operativa MODIO</div>
+      <div class="result-company">${state.nomeAzienda}</div>
+      <div class="result-meta">
+        <div class="result-meta-item">Referente: <strong>${state.nomeReferente}</strong></div>
+        <div class="result-meta-item">Settore: <strong>${state.settore}</strong></div>
+        <div class="result-meta-item">Fatturato: <strong>${state.fatturato}</strong></div>
+        <div class="result-meta-item">Dipendenti: <strong>${state.dipendenti}</strong></div>
+        <div class="result-meta-item">Data: <strong>${dateStr}</strong></div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-value">${numSOP}</div>
+        <div class="stat-label">SOP Identificate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${numReparti}</div>
+        <div class="stat-label">Reparti Coinvolti</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${totalPersone}</div>
+        <div class="stat-label">Persone Mappate</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Reparti Coinvolti</div>
+      <div class="reparto-list">${repartiTags}</div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Processi Non Procedurizzati</div>
+      ${sopDetail || '<p style="font-size:14px;color:rgba(11,27,58,0.45)">Nessun processo selezionato</p>'}
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Indici di Valutazione</div>
+      <div class="meter-container">
+        <div class="meter-label">
+          <span class="meter-title">Complessità Operativa</span>
+          <span class="meter-badge ${badgeC}">${complessita}</span>
+        </div>
+        <div class="meter-bar"><div class="meter-fill ${fillC}"></div></div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="meter-container">
+        <div class="meter-label">
+          <span class="meter-title">Indice di Urgenza</span>
+          <span class="meter-badge ${badgeU}">${urgenza}</span>
+        </div>
+        <div class="meter-bar"><div class="meter-fill ${fillU}"></div></div>
+      </div>
+    </div>
+
+    <div class="package-box">
+      <div class="package-tag">Pacchetto Consigliato — ${pacchettoLabel}</div>
+      <div class="package-name">${pacchetto}</div>
+      <div class="package-price"><span>€</span>${prezzo.replace(' €','').replace('+','')}<span>${prezzo.includes('+') ? '+' : ''}</span></div>
+      <div class="package-duration">Durata stimata: <strong style="color:rgba(255,255,255,0.75)">${durata}</strong></div>
+    </div>
+
+    ${urgentNote}
+
+    <div class="roi-box">
+      <div class="roi-title">ROI Stimato</div>
+      <div class="roi-text">"${roiText}"</div>
+    </div>
+
+    <div class="cta-box">
+      <div class="cta-title">Pronto a strutturare la tua azienda?</div>
+      <div class="cta-sub">Vuoi ricevere il preventivo ufficiale? Prenota la call con MODIO</div>
+      <div class="cta-buttons">
+        <a href="mailto:info@modio.it?subject=Richiesta Preventivo — ${encodeURIComponent(state.nomeAzienda)}&body=Gentili,%0D%0A%0D%0ASono ${encodeURIComponent(state.nomeReferente)} di ${encodeURIComponent(state.nomeAzienda)}.%0D%0AVorrei ricevere un preventivo ufficiale per il pacchetto ${encodeURIComponent(pacchetto)}.%0D%0A%0D%0AGrazie" class="btn btn-primary" style="text-decoration:none">
+          → Richiedi Preventivo Ufficiale
+        </a>
+        <a href="https://calendly.com/modio" target="_blank" class="btn btn-navy" style="text-decoration:none">
+          ⊕ Prenota una Call
+        </a>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('result-content').innerHTML = html;
+  goStep(5);
+}
+
+// =====================
+// RESET
+// =====================
+function resetAll() {
+  location.reload();
+}
+
+// =====================
+// START
+// =====================
+init();
+</script>
+</body>
+</html>
